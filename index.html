@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ trích xuất Email</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 min-h-screen text-gray-800">
+
+    <header class="bg-white border-b">
+        <div class="max-w-5xl mx-auto px-5 py-5">
+            <h1 class="text-2xl font-bold text-blue-600">Email Extractor</h1>
+            <p class="text-sm text-gray-500 mt-1">
+                Công cụ trích xuất địa chỉ Email trực tuyến
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-5 py-10">
+
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold mb-3">
+                Công cụ trích xuất Email
+            </h2>
+            <p class="text-gray-500">
+                Tìm và lọc địa chỉ Email nhanh chóng từ văn bản.
+            </p>
+        </div>
+
+        <div class="bg-white border rounded-xl shadow-sm p-6">
+
+            <div class="mb-5">
+                <label class="font-semibold block mb-2">
+                    Nhập văn bản
+                </label>
+
+                <textarea id="inputText" rows="9" placeholder="Dán văn bản chứa địa chỉ Email vào đây..."
+                    class="w-full border rounded-lg p-4 outline-none focus:ring-2 focus:ring-blue-500 resize-y"></textarea>
+
+                <div class="text-right text-sm text-gray-400 mt-2">
+                    <span id="charCount">0</span> ký tự
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 mb-6">
+                <button onclick="extractEmails()"
+                    class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">
+                    Trích xuất Email
+                </button>
+
+                <button onclick="clearAll()" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 rounded-lg font-semibold">
+                    Xóa tất cả
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div class="bg-blue-50 rounded-lg p-5">
+                    <p class="text-sm text-gray-500">Tổng Email tìm thấy</p>
+                    <h3 id="totalEmails" class="text-3xl font-bold text-blue-600 mt-2">0</h3>
+                </div>
+
+                <div class="bg-green-50 rounded-lg p-5">
+                    <p class="text-sm text-gray-500">Email không trùng lặp</p>
+                    <h3 id="uniqueEmails" class="text-3xl font-bold text-green-600 mt-2">0</h3>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-3">
+                    <label class="font-semibold">Danh sách Email</label>
+
+                    <div class="flex gap-2">
+                        <button onclick="copyEmails()"
+                            class="text-sm px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100">
+                            Sao chép
+                        </button>
+
+                        <button onclick="downloadEmails()"
+                            class="text-sm px-4 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100">
+                            Tải file TXT
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="outputText" rows="9" readonly placeholder="Danh sách Email sẽ hiển thị tại đây..."
+                    class="w-full border rounded-lg p-4 bg-gray-50 outline-none resize-y"></textarea>
+
+                <p id="message" class="text-sm mt-3"></p>
+            </div>
+
+        </div>
+
+        <div class="bg-white border rounded-xl shadow-sm p-6 mt-6">
+            <h3 class="font-bold text-lg mb-4">Hướng dẫn sử dụng</h3>
+
+            <ol class="list-decimal pl-5 space-y-2 text-sm text-gray-600">
+                <li>Sao chép văn bản có chứa địa chỉ Email.</li>
+                <li>Dán nội dung vào ô nhập văn bản.</li>
+                <li>Nhấn nút Trích xuất Email.</li>
+                <li>Xem danh sách Email được tìm thấy.</li>
+                <li>Sao chép hoặc tải danh sách về máy.</li>
+            </ol>
+        </div>
+
+    </main>
+
+    <footer class="text-center py-6 text-sm text-gray-500">
+        © 2026 Email Extractor. Công cụ miễn phí.
+    </footer>
+
+    <script>
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const message = document.getElementById('message');
+
+        let emailList = [];
+
+        inputText.addEventListener('input', function () {
+            document.getElementById('charCount').textContent =
+                inputText.value.length;
+        });
+
+        function extractEmails() {
+            const text = inputText.value;
+
+            if (!text.trim()) {
+                showMessage('Vui lòng nhập văn bản cần trích xuất!', 'red');
+                return;
+            }
+
+            const regex = /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+/g;
+
+            const foundEmails = text.match(regex) || [];
+
+            const uniqueList = [...new Set(
+                foundEmails.map(email => email.toLowerCase())
+            )];
+
+            emailList = uniqueList;
+
+            document.getElementById('totalEmails').textContent =
+                foundEmails.length;
+
+            document.getElementById('uniqueEmails').textContent =
+                uniqueList.length;
+
+            outputText.value = uniqueList.join('\n');
+
+            if (uniqueList.length > 0) {
+                showMessage('Trích xuất Email thành công!', 'green');
+            } else {
+                showMessage('Không tìm thấy địa chỉ Email nào!', 'red');
+            }
+        }
+
+        async function copyEmails() {
+            if (emailList.length === 0) {
+                showMessage('Không có Email để sao chép!', 'red');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(outputText.value);
+                showMessage('Đã sao chép danh sách Email!', 'green');
+            } catch (error) {
+                outputText.select();
+                document.execCommand('copy');
+                showMessage('Đã sao chép danh sách Email!', 'green');
+            }
+        }
+
+        function downloadEmails() {
+            if (emailList.length === 0) {
+                showMessage('Không có Email để tải xuống!', 'red');
+                return;
+            }
+
+            const blob = new Blob(
+                ['\uFEFF' + emailList.join('\n')],
+                {type: 'text/plain;charset=utf-8'}
+            );
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+
+            link.href = url;
+            link.download = 'danh-sach-email.txt';
+            link.click();
+
+            URL.revokeObjectURL(url);
+
+            showMessage('Đã tải danh sách Email thành công!', 'green');
+        }
+
+        function clearAll() {
+            inputText.value = '';
+            outputText.value = '';
+            emailList = [];
+
+            document.getElementById('charCount').textContent = '0';
+            document.getElementById('totalEmails').textContent = '0';
+            document.getElementById('uniqueEmails').textContent = '0';
+
+            message.textContent = '';
+        }
+
+        function showMessage(text, color) {
+            message.textContent = text;
+
+            message.className = color === 'green'
+                ? 'text-sm mt-3 text-green-600'
+                : 'text-sm mt-3 text-red-500';
+        }
+    </script>
+
+</body>
+
+</html>
